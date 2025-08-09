@@ -1,6 +1,8 @@
 import { AntiHabit } from '../model/AntiHabit';
 import { calculateDaysBetween } from '../util/DateUtil';
 import { AddHabitDialog } from '../view/AddHabitDialog';
+import { habitStorage } from '../util/HabitStorage'; // 1. 导入我们的存储工具
+import common from '@ohos.app.ability.common'; // 导入获取上下文的模块
 
 @Entry
 @Component
@@ -8,11 +10,11 @@ struct Index {
   // 使用 @State 装饰器创建状态变量，用于存放习惯列表
   // 当这个数组变化时，UI会自动更新
   @State habits: AntiHabit[] = [
-    new AntiHabit(1, '没喝奶茶', new Date('2024-05-20')),
-    new AntiHabit(2, '没熬夜到1点', new Date('2024-05-25')),
-    new AntiHabit(3, '没说脏话', new Date())
+    // new AntiHabit(1, '没喝奶茶', new Date('2024-05-20')),
+    // new AntiHabit(2, '没熬夜到1点', new Date('2024-05-25')),
+    // new AntiHabit(3, '没说脏话', new Date())
   ];
-
+  private context: common.UIAbilityContext | null = null; // 用于存储上下文
   // 使用 @Builder 定义一个UI构建函数，用于创建弹窗内容
   @Builder
   private buildAddHabitDialog() {
@@ -32,32 +34,45 @@ struct Index {
     alignment: DialogAlignment.Center // 弹窗居中显示
   });
 
+  // 3. 添加 onPageShow 生命周期方法
+  onPageShow() {
+    this.context = getContext(this) as common.UIAbilityContext; // 获取上下文
+    habitStorage.loadHabits(this.context).then(loadedHabits => {
+      this.habits = loadedHabits;
+      console.info('Habits loaded on page show.');
+    })
+  }
+
   /**
    * 重置指定习惯的坚持天数（将上次破戒日更新为今天）
    * @param index 要重置的习惯在数组中的索引
    */
-  resetHabit(index: number) {
+  async resetHabit(index: number) {
     console.info(`Reseting habit at index: ${index}`);
-
     const oldHabit = this.habits[index];
     const updatedHabit = new AntiHabit(oldHabit.id, oldHabit.name, new Date());
-
-    // 通过替换对象来触发UI更新
     this.habits[index] = updatedHabit;
-  }
 
+    // 保存变更
+    if (this.context) {
+      await habitStorage.saveHabits(this.context, this.habits);
+    }
+  }
   /**
    * 添加一个新的反向习惯
    * @param name 新习惯的名称
    */
-  addNewHabit(name: string) {
-    // 使用时间戳作为简单的唯一ID
+  async addNewHabit(name: string) {
     const newId = new Date().getTime();
     const newHabit = new AntiHabit(newId, name, new Date());
-
-    // 将新习惯添加到数组的开头，以便在列表顶部显示
     this.habits.unshift(newHabit);
+
+    // 保存变更
+    if (this.context) {
+      await habitStorage.saveHabits(this.context, this.habits);
+    }
   }
+
 
   build() {
     // Stack 布局用于实现悬浮按钮效果
