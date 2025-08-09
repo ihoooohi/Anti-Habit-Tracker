@@ -8,9 +8,9 @@ struct Index {
   // 使用 @State 装饰器创建状态变量，用于存放习惯列表
   // 当这个数组变化时，UI会自动更新
   @State habits: AntiHabit[] = [
-    // new AntiHabit(1, '没喝奶茶', new Date('2024-05-20')),
-    // new AntiHabit(2, '没熬夜到1点', new Date('2024-05-25')),
-    // new AntiHabit(3, '没说脏话', new Date())
+    new AntiHabit(1, '没喝奶茶', new Date('2024-05-20')),
+    new AntiHabit(2, '没熬夜到1点', new Date('2024-05-25')),
+    new AntiHabit(3, '没说脏话', new Date())
   ];
 
   // 使用 @Builder 定义一个UI构建函数，用于创建弹窗内容
@@ -118,14 +118,14 @@ struct Index {
 
       // 悬浮添加按钮
       Button({ type: ButtonType.Circle }){
-        Image($r('app.media.background'))
-          .width(24)
-          .height(24)
+        Image($r('app.media.built'))
+          .width(30)
+          .height(30)
           .fillColor(Color.White)
       }
         .width(56)
         .height(56)
-        .backgroundColor('#007DFF')
+        .backgroundColor('#ffffffff')
         .margin({ right: 30, bottom: 40 })
         .shadow({ radius: 10, color: '#1F000000' })
         .onClick(() => {
