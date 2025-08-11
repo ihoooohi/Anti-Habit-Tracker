@@ -22,5 +22,14 @@ export class AntiHabit {
       unlockedAchievements: this.unlockedAchievements
     };
   }
+  static fromJSON(data: AntiHabit): AntiHabit {
+    // new Date(string) 可以将 ISO 格式的字符串转换回 Date 对象
+    return new AntiHabit(
+      data.id,
+      data.name,
+      new Date(data.lastBreakDate),
+      data.unlockedAchievements
+    );
+  }
 }
 

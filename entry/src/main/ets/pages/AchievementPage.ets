@@ -12,69 +12,90 @@ interface RouteParams {
 @Entry
 @Component
 struct AchievementPage {
-  // 从上一个页面（Index.ets）通过路由参数传来的习惯对象
-  @State habit: AntiHabit = (router.getParams() as RouteParams).habit;
+  // 这样可以避免在构造函数中立即访问路由参数
+  @State habit: AntiHabit | null = null;
+  aboutToAppear() {
+    const params = router.getParams() as RouteParams;
+    if (params && params.habit) {
+      // 从序列化的数据中重建 AntiHabit 对象
+      this.habit = AntiHabit.fromJSON(params.habit);
+    } else {
+      console.error('AchievementPage: Failed to get habit from router params.');
+      // 可以在这里处理错误，比如返回上一页或显示错误信息
+      router.back();
+    }
+  }
 
   build() {
-    Column() {
-      // 1. 自定义标题栏，包含返回按钮和标题
-      Row() {
-        // 返回按钮
-        Image($r('app.media.built')) // 请确保你有名为ic_back.xml的返回图标
-          .width(34).height(34)
-          .padding(8)
-          .onClick(() => router.back())
+    // 确保 this.habit 不是 null 时才渲染UI，防止报错
+    if (this.habit) {
 
-        // 页面标题
-        Text(`"${this.habit.name}" 成就殿堂`)
-          .fontSize(20)
-          .fontWeight(FontWeight.Bold)
-          .layoutWeight(1)
-          .textAlign(TextAlign.Center)
-          .margin({ left: -32 }) // 负margin让标题在视觉上更居中
+      Column() {
+        // 1. 自定义标题栏，包含返回按钮和标题
+        Row() {
+          // 返回按钮
+          Image($r('app.media.built')) // 请确保你有名为ic_back.xml的返回图标
+            .width(60).height(60)
+            .padding(15)
+            .objectFit(ImageFit.Contain)
+            // ⭐ 解决方案二：添加一个看不见的背景色
+            .backgroundColor(Color.Transparent)
+            .onClick(()=> {
+              console.error('!!! 返回按钮被点击了 !!!');
+              router.back();
+            })
 
-        // 使用 Blank 组件占位，帮助标题居中
-        Blank().width(24)
-      }
-      .width('100%')
-      .height(56) // 标准标题栏高度
-      .padding({ left: 10, right: 10 })
-      .backgroundColor(Color.White)
-      .shadow({ radius: 3, color: '#1F000000' })
+          // 页面标题
+          Text(`"${this.habit.name}" 成就殿堂`)
+            .fontSize(20)
+            .fontWeight(FontWeight.Bold)
+            .layoutWeight(1)
+            .textAlign(TextAlign.Center)
+            .margin({ left: -32 }) // 负margin让标题在视觉上更居中
+
+          // 使用 Blank 组件占位，帮助标题居中
+          Blank().width(24)
+        }
+        .width('100%')
+        .height(56) // 标准标题栏高度
+        .padding({ left: 10, right: 10 })
+        .backgroundColor(Color.White)
+        .shadow({ radius: 3, color: '#1F000000' })
 
 
-      // 2. 使用 Grid 网格布局来展示所有徽章
-      Grid() {
-        ForEach(ALL_ACHIEVEMENTS, (achieve: Achievement) => {
-          GridItem() {
-            Column({ space: 8 }) {
-              // 在 build 函数内部，使用 $r() 加载资源路径字符串
-              Image($r(achieve.icon))
-                .width(80).height(80)
-              // 根据成就是否已解锁，动态设置灰度和透明度
-                .grayscale(this.habit.unlockedAchievements.includes(achieve.id) ? 0 : 1)
-                .opacity(this.habit.unlockedAchievements.includes(achieve.id) ? 1 : 0.6)
+        // 2. 使用 Grid 网格布局来展示所有徽章
+        Grid() {
+          ForEach(ALL_ACHIEVEMENTS, (achieve: Achievement) => {
+            GridItem() {
+              Column({ space: 8 }) {
+                // 在 build 函数内部，使用 $r() 加载资源路径字符串
+                Image($r(achieve.icon))
+                  .width(80).height(80)
+                // 根据成就是否已解锁，动态设置灰度和透明度
+                  .grayscale(this.habit!.unlockedAchievements.includes(achieve.id) ? 0 : 1)
+                  .opacity(this.habit!.unlockedAchievements.includes(achieve.id) ? 1 : 0.6)
 
-              Text(achieve.name)
-                .fontSize(16).fontWeight(FontWeight.Bold)
-              Text(achieve.description)
-                .fontSize(12).fontColor(Color.Gray)
-                .textAlign(TextAlign.Center)
-                .margin({ top: 4 })
+                Text(achieve.name)
+                  .fontSize(16).fontWeight(FontWeight.Bold)
+                Text(achieve.description)
+                  .fontSize(12).fontColor(Color.Gray)
+                  .textAlign(TextAlign.Center)
+                  .margin({ top: 4 })
+              }
+              .padding(10)
+              .alignItems(HorizontalAlign.Center)
             }
-            .padding(10)
-            .alignItems(HorizontalAlign.Center)
-          }
-        })
-      }
-      .columnsTemplate('1fr 1fr') // 每行显示2个徽章
-      .rowsGap(15)
-      .columnsGap(15)
-      .padding(15)
-      .layoutWeight(1) // 占据剩余所有空间
+          })
+        }
+        .columnsTemplate('1fr 1fr') // 每行显示2个徽章
+        .rowsGap(15)
+        .columnsGap(15)
+        .padding(15)
+        .layoutWeight(1) // 占据剩余所有空间
 
+      }
+      .width('100%').height('100%').backgroundColor('#F1F3F5')
     }
-    .width('100%').height('100%').backgroundColor('#F1F3F5')
   }
 }
 
