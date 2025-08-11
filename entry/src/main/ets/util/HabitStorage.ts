@@ -58,7 +58,7 @@ class HabitStorage {
       // 3. 关键！将通用对象转换回 AntiHabit 类的实例
       // 因为 JSON.parse 无法恢复类的方法和正确的 Date 类型
       return rawHabits.map(item =>
-      new AntiHabit(item.id, item.name, new Date(item.lastBreakDate))
+      new AntiHabit(item.id, item.name, new Date(item.lastBreakDate), item.unlockedAchievements || [])
       );
     } catch (e) {
       console.error('Failed to load habits.', JSON.stringify(e));

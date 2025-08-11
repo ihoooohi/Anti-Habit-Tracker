@@ -1,14 +1,26 @@
 // entry/src/main/ets/model/AntiHabit.ts
 
-// 使用 class 来定义我们的数据结构
 export class AntiHabit {
-  id: number;          // 唯一ID
-  name: string;        // 习惯名称
-  lastBreakDate: Date; // 上次破戒的日期
+  id: number;
+  name: string;
+  lastBreakDate: Date;
+  unlockedAchievements: number[] = []; // 新增：用于存储已解锁成就的ID
 
-  constructor(id: number, name: string, lastBreakDate: Date) {
+  constructor(id: number, name: string, lastBreakDate: Date, unlockedAchievements: number[] = []) {
     this.id = id;
     this.name = name;
     this.lastBreakDate = lastBreakDate;
+    this.unlockedAchievements = unlockedAchievements; // 初始化
+  }
+  // 新增：toJSON 方法，用于序列化
+  toJSON() {
+    return {
+      id: this.id,
+      name: this.name,
+      // 将 Date 对象转换为 ISO 字符串（如 '2023-05-31T10:00:00.000Z'），这是标准的序列化格式
+      lastBreakDate: this.lastBreakDate.toISOString(),
+      unlockedAchievements: this.unlockedAchievements
+    };
   }
 }
+
