@@ -5,8 +5,6 @@ import { habitStorage } from '../util/HabitStorage'; // 1. 导入我们的存储
 import common from '@ohos.app.ability.common'; // 导入获取上下文的模块
 import { achievementService } from '../util/AchievementService';
 import router from '@ohos.router';
-import { Achievement } from '../model/Achievement';
-import { ALL_ACHIEVEMENTS } from '../util/AchievementList';
 interface AchievementDialogParams {
   names: string[];
 }
