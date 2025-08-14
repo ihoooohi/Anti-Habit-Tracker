@@ -34,14 +34,13 @@ struct AchievementPage {
         // 1. 自定义标题栏，包含返回按钮和标题
         Row() {
           // 返回按钮
-          Image($r('app.media.built')) // 请确保你有名为ic_back.xml的返回图标
+          Image($r('app.media.ic_back')) // 请确保你有名为ic_back.xml的返回图标
             .width(60).height(60)
             .padding(15)
             .objectFit(ImageFit.Contain)
             // ⭐ 解决方案二：添加一个看不见的背景色
             .backgroundColor(Color.Transparent)
             .onClick(()=> {
-              console.error('!!! 返回按钮被点击了 !!!');
               router.back();
             })
 

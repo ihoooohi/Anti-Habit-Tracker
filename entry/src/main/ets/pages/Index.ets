@@ -487,7 +487,7 @@ struct Index {
                   Button('我失败了...', { type: ButtonType.Capsule })
                     .width('60%')
                     .height(40)
-                    .backgroundColor('#fffa1111')
+                    .backgroundColor('#ffef4e4e')
                     .fontColor(Color.White)
                     .margin({ bottom: 15 })
                     .onClick(() => {
